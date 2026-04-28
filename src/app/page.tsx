@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import fs from 'fs'
+import path from 'path'
 import { HistoryItem, AnalysisType } from '@/types'
 
 const TYPE_META: Record<AnalysisType, { label: string; desc: string; icon: string; color: string }> = {
@@ -30,11 +32,26 @@ const TYPE_META: Record<AnalysisType, { label: string; desc: string; icon: strin
 
 async function getHistory(): Promise<HistoryItem[]> {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/history`, {
-      cache: 'no-store',
+    const resultsDir = path.join(process.cwd(), 'data', 'results')
+    if (!fs.existsSync(resultsDir)) return []
+
+    const files = fs.readdirSync(resultsDir)
+      .filter(f => f.endsWith('.json') && f !== '.gitkeep')
+      .sort((a, b) => Number(b.replace('.json', '')) - Number(a.replace('.json', '')))
+      .slice(0, 10)
+
+    return files.map(file => {
+      const raw = fs.readFileSync(path.join(resultsDir, file), 'utf-8')
+      const result = JSON.parse(raw)
+      return {
+        id: result.id,
+        type: result.type,
+        title: result.title,
+        createdAt: result.createdAt,
+        best_segment: result.best_segment,
+        overall_insight: result.overall_insight,
+      } as HistoryItem
     })
-    if (!res.ok) return []
-    return res.json()
   } catch {
     return []
   }

@@ -13,7 +13,13 @@ interface Props {
 
 function getResult(id: string): AnalysisResult | null {
   try {
+    // id는 숫자만 허용
+    if (!/^\d+$/.test(id)) return null
     const filePath = path.join(process.cwd(), 'data', 'results', `${id}.json`)
+    // 디렉터리 탈출 방지
+    const resolved = path.resolve(filePath)
+    const safeDir = path.resolve(process.cwd(), 'data', 'results')
+    if (!resolved.startsWith(safeDir)) return null
     if (!fs.existsSync(filePath)) return null
     return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as AnalysisResult
   } catch {

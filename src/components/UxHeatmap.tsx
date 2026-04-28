@@ -4,13 +4,6 @@ interface Props {
   segments: SegmentResult[]
 }
 
-function dropoutColor(rate: number): string {
-  if (rate >= 70) return 'bg-red-500 text-white'
-  if (rate >= 50) return 'bg-orange-400 text-white'
-  if (rate >= 30) return 'bg-yellow-300 text-gray-800'
-  return 'bg-green-100 text-gray-700'
-}
-
 export default function UxHeatmap({ segments }: Props) {
   const allSteps = Array.from(
     new Set(segments.flatMap(s => s.dropout_steps ?? []))
@@ -41,11 +34,10 @@ export default function UxHeatmap({ segments }: Props) {
                 </td>
                 {allSteps.map(step => {
                   const isDropout = (seg.dropout_steps ?? []).includes(step)
-                  const rate = isDropout ? seg.response_rate : 0
                   return (
                     <td key={step} className="px-2 py-1 text-center">
                       <span className={`inline-block rounded px-2 py-1 text-xs font-medium ${
-                        isDropout ? dropoutColor(100 - rate) : 'bg-gray-50 text-gray-300'
+                        isDropout ? 'bg-red-100 text-red-700 font-semibold' : 'bg-gray-50 text-gray-300'
                       }`}>
                         {isDropout ? '이탈' : '-'}
                       </span>

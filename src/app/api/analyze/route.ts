@@ -15,7 +15,8 @@ function ensureResultsDir() {
 export async function POST(req: NextRequest) {
   try {
     const body: AnalyzeRequest = await req.json()
-    const { type, title, content, image_base64, segments, sample_size } = body
+    const { type, title, content, image_base64, segments } = body
+    const sample_size = Math.max(1, Math.min(Number(body.sample_size) || 10, 30))
 
     if (!type || !title || !content || !segments?.length) {
       return NextResponse.json({ error: '필수 필드가 누락되었습니다' }, { status: 400 })

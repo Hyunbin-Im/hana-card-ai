@@ -43,7 +43,7 @@ ${segments.join(', ')}
           type: 'image',
           source: {
             type: 'base64',
-            media_type: 'image/png',
+            media_type: (image_base64.match(/^data:(image\/\w+);base64,/)?.[1] ?? 'image/png') as 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp',
             data: image_base64.replace(/^data:image\/\w+;base64,/, ''),
           },
         },
