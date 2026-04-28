@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 하나카드 AI 소비자 반응조사 + UX 검증 시스템
 
-## Getting Started
+NVIDIA Nemotron-Personas-Korea 페르소나 기반으로 4가지 분석 유형별 소비자 반응을 Claude AI로 시뮬레이션합니다.
 
-First, run the development server:
+## 실행 방법
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### 1. 환경 변수 설정
+
+`.env.local` 파일에 Anthropic API 키 입력:
+```
+ANTHROPIC_API_KEY=sk-ant-...
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. 페르소나 데이터 다운로드 (최초 1회)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pip install datasets pandas
+python scripts/download_personas.py
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. 앱 실행
 
-## Learn More
+```bash
+npm install
+npm run dev
+# → http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 분석 유형
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| 유형 | 설명 |
+|------|------|
+| 💳 카드 신상품 | 발급 의향 및 혜택 매력도 분석 |
+| 🎁 이벤트·프로모션 | 참여 의향 및 프로모션 매력도 분석 |
+| 📢 광고 시안 | 광고 메시지 공감도 및 행동 유발 가능성 분석 |
+| 📱 앱 UX 검증 | 단계별 이탈 가능성, UX 문제점, 개선 권고 분석 |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 세그먼트
 
-## Deploy on Vercel
+| 세그먼트 | 설명 |
+|----------|------|
+| 2030_직장인 | 20~30대 직장인 |
+| 4050_맞벌이 | 40~50대 맞벌이 부부 |
+| 60대_시니어 | 60대 이상 시니어 |
+| MZ_프리랜서 | MZ세대 프리랜서·독립 창작자 |
+| 2030_1인가구 | 20~30대 1인 가구 |
+| 고소득_전문직 | 고소득 전문직 종사자 |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 기술 스택
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Frontend: Next.js 14 + TailwindCSS
+- AI: Claude API (claude-sonnet-4-6)
+- Data: NVIDIA Nemotron-Personas-Korea (HuggingFace)
+- Storage: 서버 로컬 JSON 파일
