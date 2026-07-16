@@ -6,11 +6,16 @@ NVIDIA Nemotron-Personas-Korea 페르소나 기반으로 4가지 분석 유형�
 
 ### 1. 환경 변수 설정
 
-`.env.local` 파일에 Anthropic API 키 입력:
+`.env.local` 파일에 Anthropic API 키와 접속 비밀번호 입력:
 ```
 ANTHROPIC_API_KEY=sk-ant-...
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
+BASIC_AUTH_USER=admin          # 생략 시 admin
+BASIC_AUTH_PASSWORD=원하는비밀번호  # 필수 — 미설정 시 모든 접근 차단
 ```
+
+앱 전체가 Basic Auth로 보호됩니다. 브라우저 접속 시 위 계정/비밀번호를 입력해야 하며,
+`BASIC_AUTH_PASSWORD` 없이 배포되면 API 크레딧 보호를 위해 접근이 전부 막힙니다(fail closed).
 
 ### 2. 페르소나 데이터 다운로드 (최초 1회)
 
