@@ -1,12 +1,17 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
+import { clientIp, isRateLimited } from '@/lib/rateLimit'
 import { AnalysisResult, HistoryItem } from '@/types'
 
 const RESULTS_DIR = path.join(process.cwd(), 'data', 'results')
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    if (isRateLimited(`history:${clientIp(req)}`, 30)) {
+      return NextResponse.json([], { status: 429 })
+    }
+
     if (!fs.existsSync(RESULTS_DIR)) {
       return NextResponse.json([])
     }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import fs from 'fs'
 import path from 'path'
 import { callClaude } from '@/lib/claude'
+import { clientIp, isRateLimited } from '@/lib/rateLimit'
 import { AnalyzeRequest, AnalysisResult } from '@/types'
 
 const RESULTS_DIR = path.join(process.cwd(), 'data', 'results')
@@ -14,6 +15,10 @@ function ensureResultsDir() {
 
 export async function POST(req: NextRequest) {
   try {
+    if (isRateLimited(`analyze:${clientIp(req)}`, 5)) {
+      return NextResponse.json({ error: '요청이 너무 많습니다. 잠시 후 다시 시도해주세요' }, { status: 429 })
+    }
+
     const body: AnalyzeRequest = await req.json()
     const { type, title, content, image_base64, segments } = body
     const sample_size = Math.max(1, Math.min(Number(body.sample_size) || 10, 30))
